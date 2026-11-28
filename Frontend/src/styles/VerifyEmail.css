@@ -1,0 +1,102 @@
+
+.verify-page {
+  min-height: 100vh;
+  background: #f3f5fa;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.verify-card {
+  background: white;
+  width: 100%;
+  max-width: 450px;
+  padding: 40px;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+}
+
+.email-icon {
+  font-size: 42px;
+  margin-bottom: 15px;
+}
+
+.verify-card h2 {
+  color: #263449;
+  margin-bottom: 12px;
+}
+
+.verify-card p {
+  color: #7d8490;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.verify-card strong {
+  color: #2477b8;
+  font-size: 14px;
+  display: block;
+  margin-bottom: 25px;
+}
+
+.verify-card form {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.verify-card label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+.verify-card input {
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  font-size: 16px;
+  letter-spacing: 3px;
+  outline: none;
+}
+
+.verify-card input:focus {
+  border-color: #2477b8;
+}
+
+.verify-card form button {
+  background: #2477b8;
+  color: white;
+  border: none;
+  padding: 14px;
+  margin-top: 18px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.resend-section {
+  margin-top: 22px;
+  font-size: 13px;
+  color: #777;
+}
+
+.resend-section button {
+  border: none;
+  background: none;
+  color: #2477b8;
+  cursor: pointer;
+  font-weight: 600;
+  margin-left: 5px;
+}
+
+.back-button {
+  border: none;
+  background: none;
+  color: #555;
+  margin-top: 22px;
+  cursor: pointer;
+}

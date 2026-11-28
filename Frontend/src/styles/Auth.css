@@ -1,0 +1,146 @@
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.auth-page {
+  min-height: 100vh;
+  background: #f3f5fa;
+  font-family: Arial, sans-serif;
+  color: #263449;
+  padding-bottom: 40px;
+}
+
+.auth-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 30px;
+}
+
+.auth-header h2 {
+  font-size: 22px;
+}
+
+.auth-header span {
+  background: #e4f1fc;
+  color: #216da8;
+  padding: 9px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.auth-container {
+  max-width: 1100px;
+  margin: 20px auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  padding: 0 20px;
+}
+
+.auth-card {
+  background: white;
+  padding: 25px;
+  border-radius: 18px;
+  min-height: 325px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+}
+
+.auth-card h2 {
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+
+.auth-card p {
+  font-size: 12px;
+  color: #7d8490;
+  margin-bottom: 20px;
+}
+
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-card label {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 10px 0 7px;
+}
+
+.auth-card input,
+.auth-card select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #e1e3e8;
+  border-radius: 9px;
+  outline: none;
+  font-size: 13px;
+  background: white;
+}
+
+.auth-card input:focus,
+.auth-card select:focus {
+  border-color: #2477b8;
+}
+
+.auth-card button {
+  background: #2477b8;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 9px;
+  margin-top: 14px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.auth-card button:hover {
+  background: #175f99;
+}
+
+.auth-footer {
+  text-align: center;
+  font-size: 11px;
+  color: #777;
+  margin-top: 12px;
+}
+
+.password-strength {
+  height: 7px;
+  background: #f4c77e;
+  border-radius: 10px;
+  width: 65%;
+  margin-top: 5px;
+}
+
+@media (max-width: 700px) {
+  .auth-container {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-header {
+    padding: 18px;
+  }
+}
+
+
+
+.auth-card {
+    scroll-margin-top: 100px;
+}
+
+.auth-error {
+    color: #e74c3c;
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+.auth-container {
+    padding-top: 35px;
+    padding-bottom: 35px;
+}
+

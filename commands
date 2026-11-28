@@ -1,0 +1,2 @@
+py -m clients.client1_node 
+npm run dev

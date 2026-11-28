@@ -1,0 +1,9 @@
+/.postman
+/postman
+
+# Local dependencies and virtual environments
+**/node_modules/
+**/.venv/
+**/venv/
+**/__pycache__/
+*.py[cod]

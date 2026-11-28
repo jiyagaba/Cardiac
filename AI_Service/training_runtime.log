@@ -1,0 +1,29 @@
+
+=== Distributed Federated Round 1 ===
+Server: Starting distributed federated round.
+Server: Requesting ECG client to train...
+Server: ECG updated.
+Server: Requesting META client to train...
+Server: Meta updated.
+Server: Requesting AUDIO client to train...
+Server: Audio updated.
+
+=== Distributed Federated Round 2 ===
+Server: Starting distributed federated round.
+Server: Requesting ECG client to train...
+Server: ECG updated.
+Server: Requesting META client to train...
+Server: Meta updated.
+Server: Requesting AUDIO client to train...
+Server: Audio updated.
+
+=== Distributed Federated Round 3 ===
+Server: Starting distributed federated round.
+Server: Requesting ECG client to train...
+Server: ECG updated.
+Server: Requesting META client to train...
+Server: Meta updated.
+Server: Requesting AUDIO client to train...
+Server: Audio updated.
+Server: Saved pipelines to federated_multitask_pipelines_distributed.pkl
+Server: Saved metrics to federated_multitask_metrics_distributed.json
