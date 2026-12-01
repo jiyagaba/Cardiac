@@ -1,303 +1,279 @@
-# Distributed Multi-Task Federated Learning for Cardiovascular Risk Assessment (for the elderly)
+# FL Cardiac Dashboard
+
+A research-oriented cardiovascular risk assessment project that combines a web dashboard with a distributed, multimodal federated-learning service. It supports clinical metadata, ECG images, and phonocardiogram (PCG) heart-sound recordings, and provides prediction reports and training metrics through a role-based dashboard.
+
+The project is intended for research and decision-support prototyping. Its outputs are model estimates, not diagnoses or treatment recommendations.
+
+---
 
 ## Overview
 
-A distributed, multi-task, multi-modal federated learning system designed to assess cardiovascular disease risk in older populations while strictly preserving data privacy. The system enables collaborative learning across multiple independent clients without sharing raw data, intermediate representations, or patient identifiers.
+The application has three main components:
 
-The framework consists of three modality-specific clients—ECG images, structured patient metadata, and heartbeat (PCG) audio—coordinated by a central federated server. Each client trains locally on its private dataset and exchanges only encrypted model pipelines with the server.
+* **Frontend:** React dashboard for account verification, patient assessments, prediction reports, and federated-training status.
+* **Backend:** Express API for authentication, role-based access, patient and prediction records, and communication with the AI service. MongoDB stores application data.
+* **AI service:** Python/FastAPI inference API and three independent federated-learning client nodes for ECG images, clinical metadata, and heart-sound audio.
 
-In addition to prediction, the system includes a privacy-preserving feedback and personalization layer. This layer converts federated model outputs and explainability signals into patient-level preventive and monitoring-oriented feedback using a locally deployed large language model. Raw data and feature values are never exposed to the LLM.
-
----
-
-## System Architecture
-
-The system follows a distributed client–server architecture:
-
-* Independent federated clients for ECG images, patient metadata, and heartbeat audio
-* A central federated server that orchestrates training rounds and coordinates encrypted pipeline exchange
-* A local inference and feedback engine that performs decision-level aggregation, explainability synthesis, and personalized feedback generation
-
-All components are designed to operate across heterogeneous devices and environments.
+The client nodes train locally on their modality-specific datasets. During federated rounds, the server coordinates training and exchanges encrypted model pipelines rather than combining the underlying patient datasets.
 
 ---
 
-## Modalities and Learning Tasks
+## Features
 
-### ECG Image Client
+### Multimodal risk assessment
 
-* Input: ECG images
-* Feature extraction:
+Choose one or more available modalities:
 
-  * Deep features using InceptionV3 and ResNet50
-  * Handcrafted statistical, texture, and morphological features
-* Feature selection:
+* **Clinical metadata:** 12 ordered numerical and binary inputs processed by a standardized XGBoost model.
+* **ECG image:** PNG or JPEG input processed by a model using image features and an ECG classifier.
+* **Heart sound:** WAV input processed using audio features such as MFCCs, chroma, zero-crossing rate, and spectral centroid.
 
-  * Infinite Feature Selection (InfFS)
-  * Fuzzy logic–based scoring
-* Model:
+When multiple modalities are selected, the AI service averages their risk probabilities and returns an overall risk label and risk level. The application stores the result as a prediction report.
 
-  * XGBoost multi-class classifier
-* Classes:
+### Federated training
 
-  * Normal Person
-  * Abnormal Heartbeat
-  * History of Myocardial Infarction
-* Derived binary risk:
+* Three independent clients train on their local modality datasets.
+* A central Python server coordinates three training rounds and records evaluation metrics.
+* Client health, training status, and metrics are available in the dashboard.
+* The dashboard's **Training** page can start training after all three client nodes are online.
 
-  * At-risk if predicted class is not Normal
-* Explainability:
+### Explainability and feedback
 
-  * Grad-CAM applied to CNN feature extractors
+The AI service provides modality-specific explanatory signals, including Grad-CAM-oriented ECG explanations and model feature-importance summaries for metadata and audio. It returns generalized feedback based on model outputs; it is not clinical advice.
 
----
+### Dashboard and access
 
-### Patient Metadata Client
-
-* Input: Structured numerical clinical data
-* Preprocessing:
-
-  * Standardization using StandardScaler
-* Feature selection:
-
-  * InfFS combined with fuzzy inference
-* Model:
-
-  * XGBoost binary classifier
-* Output:
-
-  * Probability of cardiovascular risk
-* Explainability:
-
-  * Feature-importance–based summaries derived from the trained model
+* Email OTP verification and JWT-based sign-in.
+* Role-based access for **Admin**, **Clinician**, and **Viewer** accounts.
+* Overview of saved assessments, prediction history, training status, and metrics.
+* Patient records and prediction reports are stored in MongoDB.
 
 ---
 
-### Heartbeat (PCG Audio) Client
+## Architecture
 
-* Input: Heart sound recordings in WAV format
-* Feature extraction:
+```text
+React + Vite dashboard (localhost:5173)
+                 |
+                 v
+Express API + MongoDB (localhost:5000)
+                 |
+                 v
+Python FastAPI inference/training API (localhost:8004)
+        |              |               |
+        v              v               v
+    ECG client     Metadata client   Audio client
+    port 8001       port 8002         port 8003
+```
 
-  * MFCCs
-  * Chroma features
-  * Zero-crossing rate
-  * Spectral centroid
-* Feature selection:
-
-  * Mutual information–based ranking
-* Model:
-
-  * XGBoost multi-class classifier
-* Classes:
-
-  * Normal
-  * Murmur
-  * Extra heart sounds
-  * Extrasystole
-* Derived binary risk:
-
-  * At-risk if predicted class is not Normal
-* Class balancing:
-
-  * SMOTE applied during local training
-* Explainability:
-
-  * Feature-importance–based summaries
+The Node backend starts the bundled AI HTTP API automatically by default. The three federated client nodes are separate processes and must be started before training.
 
 ---
 
-## Federated Learning Strategy
+## Technology Stack
 
-The system implements a multi-task federated learning strategy where clients do not share patients, samples, or feature spaces. Each client independently trains on its local dataset and participates in federated rounds coordinated by a central server.
-
-### Shared Model Paradigm
-
-To retain a core characteristic of traditional federated learning, the same underlying model family is used across all clients. All three clients employ XGBoost-based models, ensuring algorithmic consistency while allowing modality-specific feature representations.
-
-Key aspects of this design include:
-
-* A shared learning algorithm across all clients
-* Consistent model architecture and optimization paradigm
-* Modality-specific feature extraction and feature selection
-* Warm-starting of models across federated rounds using previously trained pipelines
-
-Although the system does not perform parameter averaging or assume shared data distributions, maintaining a shared model paradigm preserves a fundamental federated learning characteristic while enabling heterogeneous, multi-modal collaboration.
-
----
-
-## Security and Privacy
-
-### Encrypted Client–Server Communication
-
-All communication between clients and the federated server is secured using symmetric-key encryption based on the Fernet scheme.
-
-Encrypted objects include:
-
-* Trained model objects
-* Feature selectors and indices
-* Scalers and preprocessing components
-
-Raw data, intermediate features, and patient identifiers never leave the client environment.
-
----
-
-### Feedback and Personalization System
-
-The system includes a feedback and personalization layer built on a locally deployed large language model.
-
-This feedback system:
-
-* Consumes only model-derived outputs:
-
-  * Aggregated risk probabilities
-  * Final risk labels
-  * Abstracted explainability summaries
-* Never accesses:
-
-  * Raw ECG images
-  * Raw heartbeat audio
-  * Numerical feature values
-  * Patient identifiers
-
-The LLM generates structured, preventive, and monitoring-oriented feedback intended for clinical oversight or decision-support systems. It does not provide diagnoses, speculative reasoning, or raw-signal interpretation.
-
-Strict prompt constraints are used to prevent hallucination and ensure the feedback remains grounded in federated model outputs.
-
----
-
-## Explainability Framework
-
-Explainability is integrated at the modality level:
-
-* ECG images:
-
-  * Grad-CAM–based qualitative interpretation of CNN feature activations
-* Metadata and audio:
-
-  * Feature-importance–based summaries derived from XGBoost models
-
-Explainability outputs are used both for transparency and as structured inputs to the feedback system.
-
----
-
-## Inference and Multi-Modal Aggregation
-
-At inference time, the system supports flexible modality combinations:
-
-* ECG only
-* Metadata only
-* Audio only
-* Any pairwise combination
-* All three modalities together
-
-Risk probabilities from selected modalities are aggregated at the decision level using averaging. The final risk label is derived from the combined probability.
+* **Frontend:** React, Vite, React Router, Axios, Recharts
+* **Backend:** Node.js, Express, MongoDB, Mongoose, JWT, Nodemailer
+* **AI/API:** Python, FastAPI, scikit-learn, XGBoost, TensorFlow/Keras, librosa
+* **Privacy and explainability:** Fernet-encrypted pipeline exchange, Grad-CAM, feature-importance explanations
 
 ---
 
 ## Repository Structure
 
-```
-cardio-fl/
-├── clients/
-│   ├── __init__.py
-│   ├── client1_image.py
-│   ├── client2_numerical.py
-│   ├── client3_audio.py
-│   ├── client1_node.py
-│   ├── client2_node.py
-│   └── client3_node.py
-│
-├── datasets/
-│   ├── ECG Dataset/
-│   │   ├── Abnormal Heartbeat/
-│   │   ├── History of MI/
-│   │   └── Normal Person/
-│   ├── Heartbeats/
-│   │   ├── combined.csv
-│   │   ├── set_a/
-│   │   └── set_b/
-│   └── heart_failure.csv
-│
-├── explainability/
-│   ├── __init__.py
-│   ├── gradcam_ecg.py
-│   ├── ecg_explainer.py
-│   ├── explanation_scheme.py
-│   ├── meta_explainer.py
-│   └── audio_explainer.py
-│
-├── llm/
-│   ├── __init__.py
-│   ├── mistral_runner.py
-│   ├── personalization_engine.py
-│   └── prompts.py
-│
-├── models/
-│   └── mistral-7b-instruct-v0.2.Q4_K_M.gguf
-│
-├── utils/
-│   ├── __init__.py
-│   └── crypto_utils.py
-│
-├── federated_server_distributed.py
-├── inference_server_files.py
-├── run_demo_files.py
-├── requirements.txt
-├── usage.txt
+```text
+Cardiac/
+├── AI_Service/
+│   ├── clients/                   # ECG, metadata, and audio training nodes
+│   ├── datasets/                  # Local modality datasets
+│   ├── explainability/            # Modality-specific explanation helpers
+│   ├── llm/                       # Local feedback/personalization components
+│   ├── utils/                     # Audio features and encryption utilities
+│   ├── api_server.py              # FastAPI prediction and training API
+│   ├── federated_server_distributed.py
+│   ├── inference_server_files.py
+│   ├── run_demo_files.py
+│   ├── requirements.txt
+│   └── README.md                  # Detailed AI service documentation
+├── Backend/
+│   ├── config/                    # MongoDB connection
+│   ├── controllers/               # Authentication, patients, predictions, training
+│   ├── middleware/                # JWT and role authorization
+│   ├── models/                    # MongoDB models
+│   ├── routes/
+│   ├── scripts/                   # Heartbeat data import utilities
+│   ├── services/                  # Email services
+│   ├── server.js
+│   └── package.json
+├── Frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   └── services/
+│   └── package.json
 └── README.md
 ```
 
 ---
 
-## Running the System
+## Requirements
 
-### Start Client Nodes
+* Windows, macOS, or Linux
+* Node.js 18 or later and npm
+* Python 3.10 or later
+* A MongoDB instance (local or hosted)
+* Email credentials for sending registration verification codes
 
-Each client runs as an independent FastAPI service. (separate terminals)
+---
 
+## Setup
+
+### 1. Configure the backend
+
+Create `Backend/.env` with your own values:
+
+```dotenv
+MONGO_URI=mongodb://127.0.0.1:27017/fl_cardiac
+JWT_SECRET=replace-with-a-long-random-secret
+EMAIL_USER=your-sender@gmail.com
+EMAIL_PASS=your-email-app-password
+
+# Optional
+PORT=5000
+# PYTHON_EXECUTABLE=C:\full\path\to\AI_Service\.venv\Scripts\python.exe
 ```
+
+`EMAIL_PASS` should be an app password when using Gmail. Keep this file and all credentials private; do not commit secrets.
+
+Install backend dependencies:
+
+```powershell
+cd Backend
+npm install
+```
+
+### 2. Install AI service dependencies
+
+From the repository root in PowerShell:
+
+```powershell
+cd AI_Service
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+If PowerShell blocks activation, use the Python executable directly:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+The backend defaults to launching Python with `py`. If that does not select the environment containing the AI dependencies, set `PYTHON_EXECUTABLE` in `Backend/.env` to the full path of the AI service virtual environment's `python.exe`.
+
+### 3. Install frontend dependencies
+
+```powershell
+cd Frontend
+npm install
+```
+
+---
+
+## Running the Application
+
+Run each client node in its own terminal. Start these commands from the `AI_Service` directory:
+
+```powershell
+cd AI_Service
 python -m clients.client1_node
+```
+
+```powershell
+cd AI_Service
 python -m clients.client2_node
+```
+
+```powershell
+cd AI_Service
 python -m clients.client3_node
 ```
 
+With the Python environment activated, start the backend in another terminal:
+
+```powershell
+cd Backend
+npm run dev
+```
+
+The backend connects to MongoDB and starts the Python inference/training API on `http://127.0.0.1:8004` unless configured otherwise.
+
+Start the frontend in a separate terminal:
+
+```powershell
+cd Frontend
+npm run dev
+```
+
+Open the Vite URL shown in the terminal (normally `http://localhost:5173`). Register an account and verify it using the emailed OTP. The frontend calls the backend at `http://localhost:5000/api`.
+
 ---
 
-### Run Federated Training
+## Federated Training and Predictions
 
-```
+### Train from the dashboard
+
+1. Start all three client nodes.
+2. Start the backend and frontend.
+3. Sign in with an **Admin** account and open **Training**.
+4. Confirm all three nodes are online, then select **Start federated training**.
+5. Review the training status and validation metrics in the dashboard.
+
+Do not also run `federated_server_distributed.py` manually while training is active from the dashboard.
+
+### Train from the command line
+
+Alternatively, after starting the three client nodes, open a terminal in `AI_Service` and run:
+
+```powershell
 python federated_server_distributed.py
 ```
 
-This executes multiple federated rounds and saves encrypted pipelines and evaluation metrics.
+This writes the federated pipeline and evaluation metrics to the AI service directory.
+
+### Run a prediction
+
+After training has produced pipelines, use the dashboard's **Prediction** page to submit clinical metadata, an ECG image, a WAV recording, or a supported combination. The generated prediction and report are saved to the backend database.
+
+The AI service's local CLI/demo workflows are documented in [AI_Service/README.md](AI_Service/README.md).
 
 ---
 
-### Run Inference and Feedback Demo
+## API Endpoints
 
-```
-python run_demo_files.py
-```
+The Express API is mounted under `http://localhost:5000/api`:
 
-The demo allows selection of different modality combinations and outputs the final risk prediction along with personalized feedback.
+| Route | Purpose |
+| --- | --- |
+| `/auth` | Registration, OTP verification, login, and current-user information |
+| `/patients` | Create and list patient assessment records |
+| `/predictions` | Run predictions and retrieve prediction history |
+| `/training` | Check client/training status, read metrics, and start training |
+
+The Python service runs on port `8004` by default. The client nodes use ports `8001` (ECG), `8002` (metadata), and `8003` (audio).
 
 ---
 
-## Intended Use and Scope
+## Intended Use and Safety
 
-This project is a research-oriented prototype intended for:
+This software is an academic and research prototype for federated learning, multimodal cardiovascular risk modeling, and dashboard integration. It has not been established here as a clinically validated medical device. Risk labels, probabilities, and explanations are algorithmic estimates and must not be used as a substitute for professional medical judgment, diagnosis, or treatment.
 
-* Privacy-preserving clinical AI research
-* Multi-task federated learning with heterogeneous data
-* Explainability-driven decision support
-* Personalized feedback generation under strict privacy constraints
-
-The system is not intended for clinical diagnosis or direct medical decision-making.
+Federated learning and encrypted pipeline exchange do not by themselves guarantee privacy or security. Use only appropriately authorized data and secure, access-controlled environments.
 
 ---
 
 ## License
 
-For academic and research use only.
-
----
+No root-level license file is currently included. See [AI_Service/README.md](AI_Service/README.md) for the AI component's stated academic/research-use scope, and confirm the applicable terms before redistribution or deployment.
